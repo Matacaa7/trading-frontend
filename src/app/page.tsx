@@ -14,14 +14,29 @@ const TABS = [
 export default function Home() {
   const [tab, setTab] = useState('train')
   const [dark, setDark] = useState(true)
+  const [ticker, setTicker] = useState('AAPL')
+  const [tickers, setTickers] = useState<{ ticker: string; name: string }[]>([])
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark)
   }, [dark])
 
+  useEffect(() => {
+    fetch('http://localhost:8000/api/tickers')
+      .then(r => r.json())
+      .then(d => { if (d.tickers?.length) setTickers(d.tickers) })
+      .catch(() => {})
+  }, [])
+
   return (
     <div className="min-h-screen" style={{ background: 'var(--bg)', color: 'var(--text)' }}>
-      <Header dark={dark} onToggleTheme={() => setDark(!dark)} />
+      <Header
+        dark={dark}
+        onToggleTheme={() => setDark(!dark)}
+        ticker={ticker}
+        tickers={tickers}
+        onTickerChange={setTicker}
+      />
 
       <div className="flex" style={{ background: 'var(--surface)', borderBottom: '0.5px solid var(--border)' }}>
         {TABS.map(t => (
@@ -37,9 +52,9 @@ export default function Home() {
       </div>
 
       <div>
-        {tab === 'train' && <TrainTab />}
-        {tab === 'backtest' && <BacktestTab />}
-        {tab === 'realtime' && <RealtimeTab />}
+        {tab === 'train' && <TrainTab ticker={ticker} tickers={tickers} onTickerChange={setTicker} dark={dark} />}
+        {tab === 'backtest' && <BacktestTab ticker={ticker} tickers={tickers} dark={dark} />}
+        {tab === 'realtime' && <RealtimeTab ticker={ticker} dark={dark} />}
       </div>
     </div>
   )
